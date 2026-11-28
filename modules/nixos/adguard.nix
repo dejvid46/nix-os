@@ -5,8 +5,7 @@ in
 {
   services.adguardhome = {
     enable = true;
-    host = "127.0.0.1"; # web UI jen přes nginx (https://adguard.<domain>)
-    port = 8081;
+    settings.http.address = "127.0.0.1:8081"; # web UI jen přes nginx (https://adguard.<domain>)
 
     settings = {
       dns = {

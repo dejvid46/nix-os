@@ -9,6 +9,7 @@ in
 
   services.opencloud = {
     enable = true;
+    package = pkgs.opencloud-production; # 7.x, release 1× za ~6 měsíců
     url = "https://cloud.${h.domain}";
     address = "127.0.0.1";
     port = 9200;

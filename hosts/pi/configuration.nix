@@ -125,8 +125,8 @@ in {
     options = "--delete-older-than 15d";
   };
 
-  # Enable GPU acceleration
-  hardware.raspberry-pi."4".fkms-3d.enable = true;
+  # Mainline LTS kernel z binary cache (rpi kernel z nixos-hardware se kompiluje lokálně, hodiny)
+  boot.kernelPackages = pkgs.linuxPackages;
 
   system.stateVersion = "23.11";
 }
