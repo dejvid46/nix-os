@@ -23,12 +23,17 @@
     internalInterfaces = [ "tailscale0" ];
   };
 
-  systemd.services.tailscale-udp-gro = {
+  systemd.services.tailscale-udp-gro = let
+    dev = "sys-subsystem-net-devices-${config.homelab.lanInterface}.device";
+  in {
     description = "Vypnuti UDP GRO pro maximalni rychlost Tailscale";
-    after = [ "network.target" ];
-    wantedBy = [ "multi-user.target" ];
+    # Ovladač ethernetu (genet) je v mainline kernelu modul -> čekat na zařízení, ne na network.target
+    bindsTo = [ dev ];
+    after = [ dev ];
+    wantedBy = [ dev ];
     serviceConfig = {
       Type = "oneshot";
+      RemainAfterExit = true;
       ExecStart = "${pkgs.ethtool}/bin/ethtool -K ${config.homelab.lanInterface} rx-udp-gro-forwarding off rx-gro-list off";
     };
   };

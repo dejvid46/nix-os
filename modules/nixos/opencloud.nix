@@ -30,6 +30,7 @@ in
 
   systemd.services.opencloud = {
     unitConfig.RequiresMountsFor = [ root ]; # bez NAS nenastartuje
+    path = [ pkgs.inotify-tools ]; # STORAGE_USERS_POSIX_WATCH_FS potřebuje inotifywait
     serviceConfig = {
       ReadWritePaths = [ root ]; # modul má ProtectSystem=strict
       ExecStartPre = "+${pkgs.coreutils}/bin/chown opencloud:opencloud ${root}";
