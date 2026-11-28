@@ -11,24 +11,39 @@
   timeZone = "Europe/Prague";
   defaultLocale = "en_US.UTF-8";
 
-  mySecretList = [ 
+  mySecretList = [
     "userPassword"
-    "piholePassword" 
   ];
 in {
 
   imports = [
     ./hardware-configuration.nix
-    ../../modules/nixos/docker.nix
-    # ../../modules/nixos/wireguard.nix
-    ../../modules/nixos/tailscale.nix
-    ../../modules/nixos/nextcloud.nix
-    ../../modules/nixos/nginx.nix
-    ../../modules/nixos/adguard.nix
+
+    ../../modules/homelab/options.nix
+    ../../modules/homelab/storage.nix
+    ../../modules/homelab/proxy.nix
+
     ../../modules/nixos/ssl/step-ca.nix
-    # ../../modules/nixos/samba.nix
+    ../../modules/nixos/adguard.nix
+    ../../modules/nixos/tailscale.nix
+    ../../modules/nixos/docker.nix
+    ../../modules/nixos/opencloud.nix
     ../../modules/nixos/ai-stack.nix
   ];
+
+  # ---- Hodnoty pro tuto instalaci -------------------------------------------
+  homelab = {
+    domain = "dejvid.pi";
+    lanIp = "192.168.88.35";
+    lanSubnet = "192.168.88.0/24";
+    lanInterface = "end0";
+    adminUser = user;
+    headscaleUrl = "https://185.223.31.38.nip.io";
+    adminSshKeys = [
+      "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQC4qN7mVKIQvzV5RGJoQArSaGQqCFUALMMZk6kep6l7Dq9jy9ifGrerCcnxMZCTd54myGIFs7J4zQIPi/9xMGEGZB73h288yAYP4UbGUHl5AeUn37YJG67h4nTXDhLh9QZAeUwbc1noOgrO/WjaP7HaRLdMLyE3HyVtvew/264i0gua5Vx9Hr+b3t4IYyRVe7olh993hQrO9jNHQO4ZORmC2v3perM4Qyh0faxFcq3QFDUqV2S+EtXyEGus4leD+J4yHu9LeMsr0/wJPAPrNrjJ0iKqYH+t+s3arRSLab64SSr3Ji7IRo7lysKFQ93sWP8Nt2WQAq5muIF5d3c9G2SaiWzlqxzYmR1Omug2ClSpdg2ZkasIh/m70IX9ckxrs/HhIWBrIvOX4GSVTRAZc3cHjftJekCWMvtFEey6oSYE4J+TlpRydeUpHD3eP0gleCYVIPwdVl0NTlPsynfkxzs+DC90vftr7y60SY54Jhx3TaE+35+Y8adt3fQ1Hanl/Lc= daviddvorak@Davids-MacBook-Air.local"
+    ];
+  };
+  # ---------------------------------------------------------------------------
 
   networking.hostName = hostname;
 
@@ -46,29 +61,25 @@ in {
     git
 
     (pkgs.callPackage ../../scripts/wol.nix {})
-    inputs.agenix.packages.${pkgs.system}.default
+    inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 
-  age.identityPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
+  # homelab.key = jeden age klíč pro "produkt" (password manager, NIKDY do gitu).
+  # SSH host key je tu přechodně, dokud nejsou secrets přešifrované jen na homelab.key.
+  age.identityPaths = [
+    "/var/lib/agenix/homelab.key"
+    "/etc/ssh/ssh_host_ed25519_key"
+  ];
 
   age.secrets = lib.genAttrs mySecretList (name: {
     file = ../../secrets/${name}.age;
-    
-    # owner = "dejvid"; 
   });
 
   services.openssh.enable = true;
 
   networking.firewall = {
     enable = true;
-    allowedTCPPorts = [ 
-      445 139 5201
-    ];
-    allowedUDPPorts = [ 
-      137 138 5201
-    ];
-    
-    # CRITICAL: Docker Swarm overlay networks (vxlan) often fail on NixOS 
+    # CRITICAL: Docker Swarm overlay networks (vxlan) often fail on NixOS
     # due to strict reverse path filtering. This allows the traffic to flow.
     checkReversePath = false;
   };
@@ -103,9 +114,10 @@ in {
       isNormalUser = true;
       hashedPasswordFile = config.age.secrets.userPassword.path;
       extraGroups = [ "wheel" ];
+      # Pojistka: přihlášení klíčem funguje, i kdyby agenix nedešifroval heslo
+      openssh.authorizedKeys.keys = config.homelab.adminSshKeys;
     };
   };
-
 
   nix.gc = {
     automatic = true;
@@ -117,5 +129,4 @@ in {
   hardware.raspberry-pi."4".fkms-3d.enable = true;
 
   system.stateVersion = "23.11";
-
 }

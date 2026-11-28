@@ -1,6 +1,11 @@
-{ config, pkgs, ... }: {
+{ config, ... }:
+let
+  h = config.homelab;
+in
+{
   services.adguardhome = {
     enable = true;
+    host = "127.0.0.1"; # web UI jen přes nginx (https://adguard.<domain>)
     port = 8081;
 
     settings = {
@@ -8,12 +13,6 @@
         upstream_dns = [ "8.8.8.8" "1.1.1.1" ];
         bind_hosts = [ "0.0.0.0" ];
         port = 53;
-
-        rewrites = [
-          { domain = "nextcloud.dejvid.pi"; answer = "192.168.88.35"; }
-          { domain = "adguard.dejvid.pi"; answer = "192.168.88.35"; }
-          { domain = "ai.dejvid.pi"; answer = "192.168.88.35"; }
-        ];
       };
 
       filtering = {
@@ -24,6 +23,12 @@
         safe_search = {
           enabled = false;
         };
+
+        # Jeden wildcard pro všechny homelab.apps – nová aplikace nepotřebuje DNS změnu
+        rewrites = [
+          { domain = "*.${h.domain}"; answer = h.lanIp; enabled = true; }
+          { domain = h.domain; answer = h.lanIp; enabled = true; }
+        ];
       };
 
       filters = [
@@ -49,6 +54,8 @@
     };
   };
 
-  networking.firewall.allowedTCPPorts = [ 53 8081 ];
+  homelab.apps.adguard = { port = 8081; };
+
+  networking.firewall.allowedTCPPorts = [ 53 ];
   networking.firewall.allowedUDPPorts = [ 53 ];
 }

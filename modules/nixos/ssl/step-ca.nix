@@ -34,7 +34,16 @@
 
       authority = baseConfig.authority // {
         provisioners = baseConfig.authority.provisioners ++ [
-          { type = "ACME"; name = "acme"; }
+          {
+            type = "ACME";
+            name = "acme";
+            # Výchozí platnost step-ca je 24 h; NixOS kontroluje obnovu 1x denně
+            # s jitterem až 24 h -> cert mohl vypršet. 90 dní = velká rezerva.
+            claims = {
+              defaultTLSCertDuration = "2160h";
+              maxTLSCertDuration = "2160h";
+            };
+          }
         ];
       };
     };  

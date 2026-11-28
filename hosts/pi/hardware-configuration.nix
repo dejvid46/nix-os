@@ -18,17 +18,7 @@
       fsType = "ext4";
     };
 
-  fileSystems."/mnt/nas/data" = {
-    device = "/dev/sda";
-    fsType = "btrfs";
-    options = [ "subvol=data" ];
-  };
-
-  fileSystems."/mnt/nas/snapshots" = {
-    device = "/dev/sda";
-    fsType = "btrfs";
-    options = [ "subvol=data" "compress=zstd" "noatime" ];
-  };
+  # NAS disky: modules/homelab/storage.nix (mount podle labelu "nas")
   swapDevices = [ ];
 
   # Enables DHCP on each ethernet and wireless interface. In case of scripted networking

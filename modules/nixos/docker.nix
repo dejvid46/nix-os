@@ -6,9 +6,4 @@
   };
 
   virtualisation.oci-containers.backend = "docker";
-
-  imports = [
-    # ./pihole.nix
-    # ./baserow.nix
-  ];
 }
