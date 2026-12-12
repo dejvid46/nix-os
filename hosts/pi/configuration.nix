@@ -106,6 +106,11 @@ in {
     memoryPercent = 50;
   };
 
+  services.journald.settings.Journal = {
+    SystemMaxUse = "500M";
+    MaxRetentionSec = "1month";
+  };
+
   users = {
     mutableUsers = false;
     users."${user}" = {
