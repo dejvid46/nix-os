@@ -65,10 +65,8 @@ in {
   ];
 
   # homelab.key = jeden age klíč pro "produkt" (password manager, NIKDY do gitu).
-  # SSH host key je tu přechodně, dokud nejsou secrets přešifrované jen na homelab.key.
   age.identityPaths = [
     "/var/lib/agenix/homelab.key"
-    "/etc/ssh/ssh_host_ed25519_key"
   ];
 
   age.secrets = lib.genAttrs mySecretList (name: {

@@ -7,10 +7,8 @@ let
   # Deploy klíč "produktu" – /var/lib/agenix/homelab.key na serveru (privátní část v password manageru)
   homelab = "age1a4w0crtw06lenwecwwkvd2c7fwhqgagx5n57pcnwjfpk99layalshyt800";
 
-  # Přechodně: SSH host key současného Pi. Odebrat ve Fázi 8 (pak agenix -r).
-  pi = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIQlV2MCMwyAAo7j8Spx2+f4TPT2YARmtF6oM60R08vV root@nixos";
 
-  all = [ desktop mac homelab pi ];
+  all = [ desktop mac homelab ];
 in
 {
   "userPassword.age".publicKeys = all;
