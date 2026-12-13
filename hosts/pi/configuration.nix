@@ -29,6 +29,7 @@ in {
     ../../modules/nixos/docker.nix
     ../../modules/nixos/opencloud.nix
     ../../modules/nixos/ai-stack.nix
+    ../../modules/nixos/editor.nix
   ];
 
   # ---- Hodnoty pro tuto instalaci -------------------------------------------
@@ -50,7 +51,6 @@ in {
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
 
   environment.systemPackages = with pkgs; [
-    vim
     tcpdump
     btrfs-progs
     htop
