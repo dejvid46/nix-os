@@ -1,4 +1,8 @@
-{ config, pkgs, ... }: {
+{
+  config,
+  pkgs,
+  ...
+}: {
   services.tailscale = {
     enable = true;
     # ip_forward + rp_filter pro exit node / subnet router
@@ -12,15 +16,15 @@
   };
 
   networking.firewall = {
-    trustedInterfaces = [ "tailscale0" ];
-    allowedUDPPorts = [ 41641 ];
+    trustedInterfaces = ["tailscale0"];
+    allowedUDPPorts = [41641];
   };
 
   networking.nat = {
     enable = true;
     enableIPv6 = true;
     externalInterface = config.homelab.lanInterface;
-    internalInterfaces = [ "tailscale0" ];
+    internalInterfaces = ["tailscale0"];
   };
 
   systemd.services.tailscale-udp-gro = let
@@ -28,9 +32,9 @@
   in {
     description = "Vypnuti UDP GRO pro maximalni rychlost Tailscale";
     # Ovladač ethernetu (genet) je v mainline kernelu modul -> čekat na zařízení, ne na network.target
-    bindsTo = [ dev ];
-    after = [ dev ];
-    wantedBy = [ dev ];
+    bindsTo = [dev];
+    after = [dev];
+    wantedBy = [dev];
     serviceConfig = {
       Type = "oneshot";
       RemainAfterExit = true;
